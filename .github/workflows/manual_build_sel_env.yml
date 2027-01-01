@@ -173,6 +173,15 @@ jobs:
           sed -i "s/-DBRUCE_VERSION=/-DBRUCE_VERSION='\"$version\"' ; /g" ./platformio.ini
           sed -i "s/-DGIT_COMMIT_HASH='\"Homebrew\"'/!echo '-DGIT_COMMIT_HASH=\\\\\"'\$(git describe --always --dirty)'\\\\\"'/g" ./platformio.ini
 
+      - name: Fix ESP8266SAM sam_yield
+        run: |
+          pio pkg install -e "$SELECTED_ENV"
+          f=".pio/libdeps/$SELECTED_ENV/ESP8266SAM/src/render.c"
+          if [[ -f "$f" ]]; then
+            sed -i -E 's/static void yield\((void)?\)/static void sam_yield(void)/' "$f"
+            grep -n "yield" "$f"
+          fi
+
       - name: Run Compile
         run: |
           set -o pipefail
